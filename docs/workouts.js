@@ -1,16 +1,17 @@
 // Curated Full-Body Girls-Friendly Cardio Moves (No Equipment, No Heavy Lifting)
-// and Haryanvi Beat-Synced Workout Playlists
+// Each move includes beat-synced 4-count action cues ("ये करो" on beats 1-2-3-4)
+// and Haryanvi Beat-Synced Workout Playlists.
 
 window.DESIBEAT_MOVES = {
   desiMarch: {
     id: 'desiMarch',
     name: 'Desi Warmup March',
     hindi: 'देसी वार्मअप मार्च',
-    target: 'Full Body Warmup',
+    target: 'Warmup',
     kcalPerMin: 5.5,
-    cueHi: 'कमर सीधी रखें, बीट पर पैर उठाएं और हाथ झुलाएं',
-    cueEn: 'Lift knees softly on the beat and swing arms naturally',
-    lowImpactNote: 'Gentle heel-lift march'
+    cueHi: 'बीट पर पैर उठाएं और हाथ झुलाएं',
+    cueEn: 'March softly on the beat, swing arms naturally',
+    beatSteps: ['बायां पैर ↑', 'हाथ स्विंग', 'दायां पैर ↑', 'हाथ स्विंग']
   },
   sideSquatTap: {
     id: 'sideSquatTap',
@@ -18,19 +19,19 @@ window.DESIBEAT_MOVES = {
     hindi: 'साइड स्क्वाट टैप',
     target: 'Legs & Glutes',
     kcalPerMin: 8.2,
-    cueHi: 'दाएं-बाएं कदम रखें, हल्का स्क्वाट करें और बीट पर उठें',
-    cueEn: 'Step wide side-to-side, sit hips back slightly on every beat',
-    lowImpactNote: 'Shallow knee bend, no bounce'
+    cueHi: 'दाएं-बाएं कदम रखें • हल्का स्क्वाट करें',
+    cueEn: 'Step wide side-to-side, sit hips back on the beat',
+    beatSteps: ['← बाएं स्टेप', 'नीचे स्क्वाट ↓', 'दाएं स्टेप →', 'नीचे स्क्वाट ↓']
   },
   kajalShoulderPop: {
     id: 'kajalShoulderPop',
-    name: 'Kajal Shoulder Pop & Step',
+    name: 'Kajal Shoulder Pop',
     hindi: 'काजल शोल्डर स्टेप',
-    target: 'Arms, Shoulders & Cardio',
+    target: 'Arms & Shoulders',
     kcalPerMin: 7.4,
-    cueHi: 'साइड स्टेप के साथ कंधे और हाथ बीट पर ऊपर-नीचे चलाएं',
-    cueEn: 'Step touch side-to-side with rhythmic shoulder pops and arm grooves',
-    lowImpactNote: 'Smooth step-touch with easy shoulders'
+    cueHi: 'साइड स्टेप के साथ कंधे बीट पर चलाएं',
+    cueEn: 'Step touch side-to-side with rhythmic shoulder pops',
+    beatSteps: ['← स्टेप टच', 'शोल्डर पॉप ↑', 'स्टेप टच →', 'शोल्डर पॉप ↑']
   },
   desiThumkaSway: {
     id: 'desiThumkaSway',
@@ -38,89 +39,89 @@ window.DESIBEAT_MOVES = {
     hindi: 'देसी ठुमका वेस्ट ट्विस्ट',
     target: 'Waist & Core',
     kcalPerMin: 7.6,
-    cueHi: 'हाथ ऊपर उठाएं, कमर को बीट पर मज़े से लचकाएं और ट्विस्ट करें',
-    cueEn: 'Hands lifted high, groove your hips side-to-side on the dhol beat',
-    lowImpactNote: 'Controlled waist twist, feet planted'
+    cueHi: 'हाथ ऊपर उठाएं • कमर बीट पर ट्विस्ट करें',
+    cueEn: 'Hands lifted high, groove hips side-to-side on beat',
+    beatSteps: ['हाथ ऊपर ↑', '← बाएं ठुमका', 'हाथ ऊपर ↑', 'दाएं ठुमका →']
   },
   armJacks: {
     id: 'armJacks',
     name: 'Cardio Star Jacks',
     hindi: 'स्टार आर्म जैक्स',
-    target: 'Full Body Fat Burn',
+    target: 'Full Body Burn',
     kcalPerMin: 9.4,
-    cueHi: 'दोनों हाथ सिर के ऊपर ताली की तरह ले जाएं — ईज़ी मोड में बिना जम्प के स्टेप करें',
-    cueEn: 'Sweep arms overhead on every beat — step out in low-impact mode',
-    lowImpactNote: 'Zero-jump side step jacks'
+    cueHi: 'हाथ ऊपर ताली • ईज़ी में बिना जम्प स्टेप करें',
+    cueEn: 'Arms overhead on beat • step out in No-Jump mode',
+    beatSteps: ['बाहर + हाथ ↑', 'वापस अंदर', 'बाहर + हाथ ↑', 'वापस अंदर']
   },
   highKneeClap: {
     id: 'highKneeClap',
-    name: 'High Knee Clap Groove',
+    name: 'High Knee Clap',
     hindi: 'हाई नी क्लैप',
-    target: 'Lower Belly & Core',
+    target: 'Belly & Core',
     kcalPerMin: 8.8,
-    cueHi: 'घुटना ऊपर उठाएं और नीचे ताली बजाएं — पेट को हल्का टाइट रखें',
-    cueEn: 'Drive knee up toward chest and clap under on each beat',
-    lowImpactNote: 'Steady knee lift, zero hop'
+    cueHi: 'घुटना ऊपर उठाएं और नीचे ताली बजाएं',
+    cueEn: 'Drive knee up and clap under on every beat',
+    beatSteps: ['बायां घुटना ↑', 'ताली 👏', 'दायां घुटना ↑', 'ताली 👏']
   },
   bhangraBounce: {
     id: 'bhangraBounce',
     name: 'Bhangra Reach & Bounce',
     hindi: 'भांगड़ा हैंड रेज़',
-    target: 'Shoulders, Back & Heart Rate',
+    target: 'Full Cardio',
     kcalPerMin: 9.0,
-    cueHi: 'दोनों हाथ ऊपर उठाकर भांगड़ा स्टाइल में कंधे उछालें और स्टेप बदलें',
-    cueEn: 'Arms wide & high, bounce shoulders to the dhol rhythm',
-    lowImpactNote: 'Alternating heel taps with overhead reach'
+    cueHi: 'दोनों हाथ ऊपर • कंधे उछालें और स्टेप बदलें',
+    cueEn: 'Arms wide & high, bounce shoulders to the beat',
+    beatSteps: ['हाथ ऊपर ↑', 'बाउंस!', 'स्टेप बदलें', 'बाउंस!']
   },
   heelTapKicks: {
     id: 'heelTapKicks',
     name: 'Butt Kick Heel Taps',
     hindi: 'हील टैप किक्स',
-    target: 'Hamstrings & Glutes',
+    target: 'Legs & Tone',
     kcalPerMin: 8.5,
-    cueHi: 'एड़ी को पीछे की तरफ उठाएं और हाथों से पुल करें',
-    cueEn: 'Curl heels back alternating left and right with arm rows',
-    lowImpactNote: 'Step-back hamstring curls'
+    cueHi: 'एड़ी पीछे उठाएं और हाथों से पुल करें',
+    cueEn: 'Curl heels back alternating with arm pulls',
+    beatSteps: ['बायां हील किक', 'आर्म पुल', 'दायां हील किक', 'आर्म पुल']
   },
   diagonalPunch: {
     id: 'diagonalPunch',
-    name: 'Diagonal Punch & Twist',
+    name: 'Diagonal Punch Twist',
     hindi: 'डायगोनल पंच ट्विस्ट',
-    target: 'Arms & Side Waist',
+    target: 'Arms & Waist',
     kcalPerMin: 8.1,
-    cueHi: 'बीट के साथ सामने और तिरछा पंच मारें, पूरी कमर घुमाएं',
-    cueEn: 'Snap alternating cross punches across your body on the beat',
-    lowImpactNote: 'Controlled reach punch, soft knees'
+    cueHi: 'तिरछा पंच मारें और कमर घुमाएं',
+    cueEn: 'Snap alternating cross punches with waist twist',
+    beatSteps: ['← लेफ्ट पंच!', 'कमर ट्विस्ट', 'राइट पंच! →', 'कमर ट्विस्ट']
   },
   sumoSquatPulse: {
     id: 'sumoSquatPulse',
     name: 'Sumo Squat Pulse',
     hindi: 'सूमो स्क्वाट पल्स',
-    target: 'Inner Thighs & Toning',
+    target: 'Thighs & Glutes',
     kcalPerMin: 8.6,
-    cueHi: 'पैर चौड़े रखें, नीचे झुककर बीट पर हल्का पल्स करें',
-    cueEn: 'Wide stance, knees out, pulse gently with the rhythm',
-    lowImpactNote: 'Higher stance gentle pulse'
+    cueHi: 'पैर चौड़े रखें • नीचे हल्का पल्स करें',
+    cueEn: 'Wide stance, pulse gently with the rhythm',
+    beatSteps: ['नीचे बैठें ↓', 'पल्स!', 'होल्ड करें', 'पल्स!']
   },
   sideCrunch: {
     id: 'sideCrunch',
     name: 'Standing Side Crunch',
     hindi: 'स्टैंडिंग साइड क्रंच',
-    target: 'Obliques & Waistline',
+    target: 'Side Waist',
     kcalPerMin: 7.8,
-    cueHi: 'कोहनी और घुटने को साइड में पास लाएं — साइड फैट के लिए बेस्ट',
-    cueEn: 'Bring elbow toward lifted side knee on every beat',
-    lowImpactNote: 'Gentle side bend knee lift'
+    cueHi: 'कोहनी और घुटने को साइड में पास लाएं',
+    cueEn: 'Bring elbow toward lifted side knee on beat',
+    beatSteps: ['← बायां क्रंच', 'सीधे खड़े', 'दायां क्रंच →', 'सीधे खड़े']
   },
   coolDownSway: {
     id: 'coolDownSway',
     name: 'Cool-Down Deep Sway',
     hindi: 'कूल डाउन स्ट्रेच',
-    target: 'Recovery & Breathing',
+    target: 'Recovery',
     kcalPerMin: 3.8,
-    cueHi: 'गहरी सांस लें, हाथ धीरे-धीरे ऊपर ले जाएं और बॉडी को रिलैक्स करें',
-    cueEn: 'Inhale deeply, sweep arms slowly overhead and relax your shoulders',
-    lowImpactNote: 'Slow mindful breathing sway'
+    cueHi: 'गहरी सांस लें • हाथ धीरे-धीरे ऊपर ले जाएं',
+    cueEn: 'Deep breath in, slow arm sweep overhead',
+    beatSteps: ['गहरी सांस ↑', 'रिलैक्स', 'सांस छोड़ें ↓', 'रिलैक्स']
   }
 };
 
@@ -134,8 +135,6 @@ window.DESIBEAT_TRACKS = [
     level: 'All Levels',
     accent: '#F5B82E',
     groove: 'kajal',
-    youtubeSearch: 'Teri Aakhya Ka Yo Kajal Sapna Choudhary',
-    youtubePlaceholder: 'https://www.youtube.com/watch?v=...',
     moves: [
       'desiMarch',
       'sideSquatTap',
@@ -158,8 +157,6 @@ window.DESIBEAT_TRACKS = [
     level: 'Beginner Friendly',
     accent: '#E85D3F',
     groove: 'party',
-    youtubeSearch: 'Coca Cola Haryanvi Song Ruchika Jangid',
-    youtubePlaceholder: 'https://www.youtube.com/watch?v=...',
     moves: [
       'desiMarch',
       'kajalShoulderPop',
@@ -180,8 +177,6 @@ window.DESIBEAT_TRACKS = [
     level: 'High Energy',
     accent: '#2D9D78',
     groove: 'kabootar',
-    youtubeSearch: 'Kabootar Haryanvi Song Renuka Panwar',
-    youtubePlaceholder: 'https://www.youtube.com/watch?v=...',
     moves: [
       'desiMarch',
       'armJacks',
@@ -205,8 +200,6 @@ window.DESIBEAT_TRACKS = [
     level: 'All Levels',
     accent: '#D97706',
     groove: 'daman',
-    youtubeSearch: '52 Gaj Ka Daman Pranjal Dahiya Renuka Panwar',
-    youtubePlaceholder: 'https://www.youtube.com/watch?v=...',
     moves: [
       'desiMarch',
       'desiThumkaSway',
@@ -227,8 +220,6 @@ window.DESIBEAT_TRACKS = [
     level: 'Sweat Express',
     accent: '#E11D48',
     groove: 'gypsy',
-    youtubeSearch: 'Gypsy Haryanvi Song GD Kaur Pranjal Dahiya',
-    youtubePlaceholder: 'https://www.youtube.com/watch?v=...',
     moves: [
       'armJacks',
       'highKneeClap',
@@ -248,8 +239,6 @@ window.DESIBEAT_TRACKS = [
     level: 'Easy / No-Jump',
     accent: '#0D9488',
     groove: 'morning',
-    youtubeSearch: 'Haryanvi Folk Beats Cardio',
-    youtubePlaceholder: 'https://www.youtube.com/watch?v=...',
     moves: [
       'desiMarch',
       'kajalShoulderPop',

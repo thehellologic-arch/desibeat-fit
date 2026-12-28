@@ -19,7 +19,7 @@
     isPlaying: false,
     viewMode: 'dual',
     audioSource: 'synth', // 'synth' | 'youtube' | 'local'
-    voiceMode: 'hi',      // 'hi' | 'en' | 'beeps' | 'off'
+    voiceMode: 'beeps',   // 'beeps' (clean studio chimes) | 'en' | 'hi' | 'off'
     bpm: TRACKS[0].bpm,
     totalSecondsDone: 0,
     totalKcal: 0,
@@ -30,6 +30,7 @@
     ytVideoId: null,
     ytPlayer: null,
     ytApiReady: false,
+    ytShowVideo: false,
     wakeLock: null
   };
 
@@ -49,6 +50,8 @@
     beatDots: document.querySelectorAll('#beatDots .beat-dot'),
     hudBpmLabel: document.getElementById('hudBpmLabel'),
     hudCueBanner: document.getElementById('hudCueBanner'),
+    hudCueText: document.getElementById('hudCueText'),
+    hudBeatWord: document.getElementById('hudBeatWord'),
     stageOverlay: document.getElementById('stageOverlay'),
     overlayPlayBtn: document.getElementById('overlayPlayBtn'),
     overlaySubText: document.getElementById('overlaySubText'),
@@ -84,6 +87,10 @@
     ytUrlInput: document.getElementById('ytUrlInput'),
     loadYtBtn: document.getElementById('loadYtBtn'),
     ytPipDock: document.getElementById('ytPipDock'),
+    ytBgPill: document.getElementById('ytBgPill'),
+    ytBgStatus: document.getElementById('ytBgStatus'),
+    toggleYtVideoBtn: document.getElementById('toggleYtVideoBtn'),
+    stopYtBgBtn: document.getElementById('stopYtBgBtn'),
     closeYtBtn: document.getElementById('closeYtBtn'),
     localAudioInput: document.getElementById('localAudioInput'),
     localFileLabel: document.getElementById('localFileLabel'),
@@ -125,7 +132,7 @@
     el.toast.textContent = msg;
     el.toast.classList.add('show');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => el.toast.classList.remove('show'), 2800);
+    toastTimeout = setTimeout(() => el.toast.classList.remove('show'), 2600);
   }
 
   function updateUI() {
@@ -137,10 +144,15 @@
     el.hudTargetLabel.textContent = move.target;
     el.hudMoveName.textContent = move.name;
     el.hudMoveHindi.textContent = move.hindi;
-    el.hudCueBanner.textContent = state.voiceMode === 'en' ? move.cueEn : move.cueHi;
+    if (el.hudCueText) {
+      el.hudCueText.textContent = state.voiceMode === 'en' ? move.cueEn : move.cueHi;
+    }
+    if (el.hudBeatWord && move.beatSteps && !state.isPlaying) {
+      el.hudBeatWord.textContent = move.beatSteps[0];
+    }
 
     el.hudNextName.textContent = upcoming ? `${upcoming.name}` : 'Finish! 🎉';
-    el.hudKcal.textContent = `🔥 ${Math.round(state.totalKcal)} kcal burned`;
+    el.hudKcal.textContent = `🔥 ${Math.round(state.totalKcal)} kcal`;
 
     const pct = ((state.moveIndex + (1 - state.timeLeft / state.stepDuration)) / track.moves.length) * 100;
     el.workoutProgressFill.style.width = `${Math.max(4, Math.min(100, pct))}%`;
@@ -156,6 +168,12 @@
     el.playPauseBtn.textContent = state.isPlaying ? '⏸' : '▶';
     el.stageOverlay.classList.toggle('hidden', state.isPlaying);
     el.overlaySubText.textContent = `${track.hindiTitle} • ${state.bpm} BPM • ${state.stepDuration}s per step`;
+
+    // YouTube Background Audio visibility state
+    const ytActive = state.audioSource === 'youtube' && Boolean(state.ytVideoId);
+    el.ytBgPill.classList.toggle('active', ytActive);
+    el.ytPipDock.classList.toggle('visible', ytActive && state.ytShowVideo);
+    el.toggleYtVideoBtn.textContent = state.ytShowVideo ? 'Video छुपाएं' : 'Video देखें';
 
     // Update trainer canvas move & mode
     studioCanvas.setMove(move.id);
@@ -179,12 +197,12 @@
     });
 
     const voiceLabels = {
-      hi: '🎙️ हिंदी Coach',
-      en: '🎙️ EN Coach',
-      beeps: '🔔 Beeps Only',
-      off: '🔇 Coach Off'
+      beeps: '🔔 Chimes',
+      en: '🗣️ EN Voice',
+      hi: '🗣️ हिंदी Voice',
+      off: '🔇 Mute Cue'
     };
-    el.voiceToggleBtn.textContent = voiceLabels[state.voiceMode] || '🎙️ Coach';
+    el.voiceToggleBtn.textContent = voiceLabels[state.voiceMode] || '🔔 Chimes';
     el.muteBtn.textContent = audio.muted ? '🔇' : '🔊';
 
     renderRoutineStrip();
@@ -269,7 +287,10 @@
     updateUI();
   }
 
-  function startWorkout() {
+  function startWorkout(enterFullscreen = false) {
+    if (enterFullscreen && !state.tvMode) {
+      setTvMode(true, true);
+    }
     if (state.isPlaying) return;
     state.isPlaying = true;
     audio.setBpm(state.bpm);
@@ -282,7 +303,7 @@
     }
 
     const move = currentMove();
-    audio.speakCoach(`शुरू करें! ${move.hindi}`, `Let's go! ${move.name}`);
+    audio.speakCoach(move.hindi, move.name);
     requestWakeLock();
 
     clearInterval(timerInterval);
@@ -330,7 +351,7 @@
     state.timeLeft -= 1;
 
     if (state.timeLeft === 10 && state.stepDuration >= 30) {
-      audio.speakCoach('शाबाश! बस 10 सेकंड और!', 'Great job! 10 seconds left!');
+      audio.speakCoach('दस सेकंड बाकी', 'Ten seconds left');
     } else if (state.timeLeft <= 3 && state.timeLeft > 0) {
       audio.playCountdownBeep(false);
     } else if (state.timeLeft <= 0) {
@@ -348,7 +369,7 @@
       state.moveIndex += 1;
       state.timeLeft = state.stepDuration;
       const move = currentMove();
-      audio.speakCoach(`बदलो! ${move.hindi}`, `Switch! ${move.name}`);
+      audio.speakCoach(move.hindi, `Next: ${move.name}`);
       updateUI();
     } else {
       completeWorkout();
@@ -360,7 +381,7 @@
       state.moveIndex -= 1;
       state.timeLeft = state.stepDuration;
       const move = currentMove();
-      audio.speakCoach(`${move.hindi}`, `${move.name}`);
+      audio.speakCoach(move.hindi, move.name);
       updateUI();
     }
   }
@@ -373,7 +394,7 @@
     el.statKcal.textContent = String(Math.max(12, Math.round(state.totalKcal)));
     el.statMoves.textContent = String(currentTrack().moves.length);
     el.summaryModal.classList.add('open');
-    audio.speakCoach('शाबाश! आपने पूरा वर्कआउट कंप्लीट किया!', 'Awesome! Workout complete!');
+    audio.speakCoach('शाबाश! वर्कआउट पूरा हुआ', 'Great job! Workout complete');
   }
 
   function setStepDuration(sec) {
@@ -382,7 +403,7 @@
     state.timeLeft = val;
     renderTracks();
     updateUI();
-    showToast(`⏱️ Timer set to ${val} seconds per move`);
+    showToast(`⏱️ Timer: ${val}s per step`);
   }
 
   function setViewMode(mode) {
@@ -418,12 +439,12 @@
         showToast(`🥁 Beat Locked: ${detectedBpm} BPM!`);
       }
     } else {
-      showToast('बीट पर 3-4 बार टैप करें...');
+      showToast('गाने की बीट पर 3-4 बार टैप करें...');
     }
   }
 
   function cycleVoiceMode() {
-    const order = ['hi', 'en', 'beeps', 'off'];
+    const order = ['beeps', 'en', 'hi', 'off'];
     const next = order[(order.indexOf(state.voiceMode) + 1) % order.length];
     state.voiceMode = next;
     audio.setVoiceMode(next);
@@ -437,14 +458,12 @@
     audio.setAudioSource(source);
 
     if (source === 'youtube') {
-      if (state.ytVideoId) {
-        el.ytPipDock.classList.add('visible');
-      } else {
+      if (!state.ytVideoId) {
         showToast('नीचे किसी भी हरियाणवी YouTube गाने का लिंक पेस्ट करें');
         el.ytUrlInput.focus();
       }
     } else {
-      el.ytPipDock.classList.remove('visible');
+      state.ytShowVideo = false;
       if (state.ytPlayer && typeof state.ytPlayer.pauseVideo === 'function') {
         try { state.ytPlayer.pauseVideo(); } catch (_) {}
       }
@@ -459,7 +478,7 @@
     updateUI();
   }
 
-  // YouTube IFrame Integration
+  // YouTube IFrame Integration (Background Audio First — hides video automatically when playing!)
   function extractYouTubeId(input) {
     const raw = String(input || '').trim();
     if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
@@ -506,26 +525,50 @@
 
     state.ytVideoId = videoId;
     state.audioSource = 'youtube';
+    state.ytShowVideo = false; // Stay hidden in background so avatars fill full screen!
     audio.setAudioSource('youtube');
-    el.ytPipDock.classList.add('visible');
-    updateUI();
+
+    // Automatically enter Fullscreen Workout Mode so user can exercise immediately!
+    setTvMode(true, true);
+    startWorkout(false);
 
     ensureYouTubeApi(() => {
       if (state.ytPlayer && typeof state.ytPlayer.loadVideoById === 'function') {
         state.ytPlayer.loadVideoById(videoId);
+        state.ytPlayer.playVideo();
       } else {
         state.ytPlayer = new window.YT.Player('ytPlayerMount', {
-          width: '240',
-          height: '135',
+          width: '210',
+          height: '118',
           videoId,
           playerVars: {
+            autoplay: 1,
             playsinline: 1,
             rel: 0,
             modestbranding: 1
           },
           events: {
             onReady: (evt) => {
-              if (state.isPlaying) evt.target.playVideo();
+              try { evt.target.playVideo(); } catch (_) {}
+              // On iOS Safari, if autoplay is blocked after 1.5s, briefly offer the play tap box
+              setTimeout(() => {
+                if (!state.ytPlayer || typeof state.ytPlayer.getPlayerState !== 'function') return;
+                const pState = state.ytPlayer.getPlayerState();
+                if (state.audioSource === 'youtube' && pState !== 1 && pState !== 3) {
+                  state.ytShowVideo = true;
+                  el.ytBgStatus.textContent = '▶ Tap Play once to start song';
+                  updateUI();
+                }
+              }, 1600);
+            },
+            onStateChange: (evt) => {
+              // 1 === PLAYING: Automatically hide video into background audio mode!
+              if (evt.data === 1) {
+                state.ytShowVideo = false;
+                el.ytBgStatus.textContent = '🎵 YouTube Audio (Background)';
+                updateUI();
+                showToast('🎵 गाना बैकग्राउंड में चल रहा है! Tap BPM से बीट मैच करें');
+              }
             },
             onError: () => {
               showToast('इस YouTube वीडियो पर embed बंद है — Desi Beats पर स्विच किया गया');
@@ -535,19 +578,22 @@
         });
       }
     });
-    showToast('▶ YouTube गाना लोड हो गया! Tap BPM से बीट मैच करें');
+    updateUI();
   }
 
-  // TV Mode & Fullscreen
-  function setTvMode(enabled) {
+  // Fullscreen Exercise & TV Mode
+  function setTvMode(enabled, silent = false) {
     state.tvMode = Boolean(enabled);
     document.body.classList.toggle('tv-mode', state.tvMode);
     el.exitTvModeBtn.style.display = state.tvMode ? 'inline-flex' : 'none';
     setTimeout(() => studioCanvas.resize(), 60);
+    setTimeout(() => studioCanvas.resize(), 220);
 
     if (state.tvMode) {
       ensureRoomCreated();
-      showToast('📺 TV Mode ऑन! Remote से या Arrow Keys से कंट्रोल करें');
+      if (!silent) {
+        showToast('📺 Fullscreen Workout Mode ऑन!');
+      }
     }
   }
 
@@ -763,13 +809,17 @@
     }
   }
 
-  // Beat visual callback
+  // Beat visual & live CC word callback
   audio.onBeat = (quarter) => {
     studioCanvas.triggerBeatPulse();
     el.beatDots.forEach((dot, idx) => {
       dot.classList.toggle('active', idx === quarter);
       dot.classList.toggle('accent-one', idx === 0 && quarter === 0);
     });
+    const move = currentMove();
+    if (el.hudBeatWord && move && move.beatSteps && move.beatSteps[quarter]) {
+      el.hudBeatWord.textContent = move.beatSteps[quarter];
+    }
   };
 
   // 60 FPS Animation Loop
@@ -780,7 +830,7 @@
   }
 
   // Event Listeners
-  el.overlayPlayBtn.addEventListener('click', startWorkout);
+  el.overlayPlayBtn.addEventListener('click', () => startWorkout(true));
   el.playPauseBtn.addEventListener('click', togglePlay);
   el.prevStepBtn.addEventListener('click', prevStep);
   el.nextStepBtn.addEventListener('click', advanceStep);
@@ -811,9 +861,17 @@
     updateUI();
   });
 
-  el.fullscreenBtn.addEventListener('click', toggleFullscreen);
+  el.fullscreenBtn.addEventListener('click', () => {
+    if (!state.tvMode) setTvMode(true, true);
+    toggleFullscreen();
+  });
   el.tvModeBtn.addEventListener('click', () => setTvMode(true));
-  el.exitTvModeBtn.addEventListener('click', () => setTvMode(false));
+  el.exitTvModeBtn.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    setTvMode(false);
+  });
 
   el.openTvModalBtn.addEventListener('click', async () => {
     el.tvModal.classList.add('open');
@@ -842,7 +900,22 @@
   el.ytUrlInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') loadYouTubeSong(el.ytUrlInput.value);
   });
-  el.closeYtBtn.addEventListener('click', () => setAudioSource('synth'));
+  // Hide video while keeping YouTube audio playing in background!
+  el.closeYtBtn.addEventListener('click', () => {
+    state.ytShowVideo = false;
+    updateUI();
+    showToast('🎵 गाना बैकग्राउंड में चल रहा है');
+  });
+  el.toggleYtVideoBtn.addEventListener('click', () => {
+    state.ytShowVideo = !state.ytShowVideo;
+    updateUI();
+  });
+  el.stopYtBgBtn.addEventListener('click', () => {
+    state.ytVideoId = null;
+    state.ytShowVideo = false;
+    setAudioSource('synth');
+    showToast('🥁 Desi Beats पर वापस स्विच किया गया');
+  });
 
   el.localAudioInput.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
@@ -850,10 +923,10 @@
     const name = audio.loadLocalFile(file);
     el.localFileLabel.textContent = `🎵 ${name}`;
     state.audioSource = 'local';
-    el.ytPipDock.classList.remove('visible');
-    if (state.isPlaying) {
-      audio.localAudio.play().catch(() => {});
-    }
+    state.ytShowVideo = false;
+    setTvMode(true, true);
+    startWorkout(false);
+    audio.localAudio.play().catch(() => {});
     updateUI();
     showToast(`🎵 लोड हो गया: ${name}`);
   });

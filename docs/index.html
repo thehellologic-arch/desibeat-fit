@@ -77,11 +77,18 @@
         </div>
       </div>
 
-      <!-- Optional Mini YouTube Video Dock -->
+      <!-- Background YouTube Audio Status Pill (video stays hidden so avatars stay 100% clear!) -->
+      <div class="yt-bg-pill" id="ytBgPill">
+        <span id="ytBgStatus">🎵 YouTube Audio Active</span>
+        <button id="toggleYtVideoBtn" type="button">Video देखें</button>
+        <button id="stopYtBgBtn" type="button" style="color:#ff8a75;">✕</button>
+      </div>
+
+      <!-- YouTube Player (hidden offscreen in background audio mode by default) -->
       <div class="yt-pip-dock" id="ytPipDock">
         <div class="yt-pip-header">
-          <span>▶ YouTube Song Sync</span>
-          <button id="closeYtBtn" type="button" style="color:#fff;font-weight:800;font-size:0.8rem;">✕</button>
+          <span>▶ Tap Play once if paused, then Hide</span>
+          <button id="closeYtBtn" type="button" style="color:#f5b82e;font-weight:800;font-size:0.75rem;">Hide Video</button>
         </div>
         <div class="yt-pip-frame" id="ytPlayerMount"></div>
       </div>
@@ -99,7 +106,8 @@
         </div>
 
         <div class="cue-banner" id="hudCueBanner">
-          दाएं-बाएं कदम रखें, हल्का स्क्वाट करें और बीट पर उठें
+          <span class="cue-beat-word" id="hudBeatWord">← बाएं स्टेप</span>
+          <span id="hudCueText">दाएं-बाएं कदम रखें • हल्का स्क्वाट करें</span>
         </div>
 
         <button class="tv-code-badge" id="stageTvBadge" type="button">
@@ -112,7 +120,7 @@
       <div class="stage-overlay" id="stageOverlay">
         <button class="big-play-btn" id="overlayPlayBtn" type="button">
           <span>▶</span>
-          <span>शुरू करें • Start Workout</span>
+          <span>शुरू करें • Fullscreen Workout</span>
         </button>
         <div class="overlay-sub" id="overlaySubText">
           देसी बीट पर 30-सेकंड फुल-बॉडी कार्डियो • कोई वेट नहीं
@@ -141,7 +149,7 @@
       <div class="control-group">
         <span class="control-label">Trainer</span>
         <div class="segmented" id="viewModeToggle">
-          <button class="seg-btn active" data-view="dual" type="button">दोनों (Dual)</button>
+          <button class="seg-btn active" data-view="dual" type="button">दोनों</button>
           <button class="seg-btn" data-view="high" type="button">High</button>
           <button class="seg-btn" data-view="low" type="button">No-Jump</button>
         </div>
@@ -155,10 +163,10 @@
       </div>
 
       <div class="control-group">
-        <button class="btn btn-outline" id="voiceToggleBtn" type="button" title="Toggle Hindi/English Voice Coach">🎙️ हिंदी Coach</button>
+        <button class="btn btn-outline" id="voiceToggleBtn" type="button" title="Toggle Studio Chimes / Natural Voice">🔔 Chimes</button>
         <button class="btn btn-outline" id="muteBtn" type="button" title="Mute / Unmute Audio">🔊</button>
         <button class="btn btn-subtle" id="fullscreenBtn" type="button" title="Fullscreen (F)">⛶ Full</button>
-        <button class="btn btn-outline" id="exitTvModeBtn" type="button" style="display:none;">Exit TV</button>
+        <button class="btn btn-outline" id="exitTvModeBtn" type="button" style="display:none;">✕ Exit</button>
       </div>
     </section>
 

@@ -64,20 +64,36 @@ class TrainerStudioCanvas {
 
     this._drawStudioEnvironment(ctx, W, H);
 
-    // Determine trainer layout
-    const floorY = H * 0.82;
-    const baseScale = Math.min(W / (this.viewMode === 'dual' ? 680 : 420), H / 410);
-    const trainerScale = Math.max(0.55, Math.min(1.45, baseScale));
+    // Determine responsive trainer layout (big & clear on both portrait phone AND living room TV!)
+    const isPortrait = H > W * 1.05;
+    const floorY = isPortrait ? H * 0.77 : H * 0.81;
+
+    // Make trainers boldly fill the clean studio stage without ever clipping HUDs or edges
+    let trainerScale;
+    if (this.viewMode === 'dual') {
+      if (isPortrait) {
+        trainerScale = Math.min(W / 320, H / 410);
+      } else {
+        trainerScale = Math.min(W / 540, H / 335);
+      }
+    } else {
+      trainerScale = isPortrait
+        ? Math.min(W / 215, H / 315)
+        : Math.min(W / 360, H / 315);
+    }
+    trainerScale = Math.max(0.72, Math.min(2.05, trainerScale));
 
     // Animation cycle (2 beats = 1 full left-right groove cycle)
     const t = isPlaying ? this.totalBeats * Math.PI : Math.sin(performance.now() * 0.0018) * 0.25;
 
     if (this.viewMode === 'dual') {
-      const leftX = W * 0.31;
-      const rightX = W * 0.69;
+      const leftX = isPortrait ? W * 0.27 : W * 0.31;
+      const rightX = isPortrait ? W * 0.73 : W * 0.69;
+      const matW = isPortrait ? Math.min(W * 0.42, 175 * trainerScale) : 210 * trainerScale;
+      const matH = 22 * trainerScale;
 
-      this._drawMat(ctx, leftX, floorY, 210 * trainerScale, 24 * trainerScale, '#1F242D', this.pulseEnergy);
-      this._drawMat(ctx, rightX, floorY, 210 * trainerScale, 24 * trainerScale, '#1F242D', this.pulseEnergy * 0.6);
+      this._drawMat(ctx, leftX, floorY, matW, matH, '#1F242D', this.pulseEnergy);
+      this._drawMat(ctx, rightX, floorY, matW, matH, '#1F242D', this.pulseEnergy * 0.6);
 
       const poseHigh = this._computePose(this.moveId, t, false, isPlaying);
       const poseLow = this._computePose(this.moveId, t, true, isPlaying);
@@ -107,12 +123,15 @@ class TrainerStudioCanvas {
         ponytailSide: 1
       });
 
-      this._drawMatTag(ctx, leftX, floorY + 26 * trainerScale, 'FULL ENERGY • हाई एनर्जी', '#1E242E', '#FFFFFF');
-      this._drawMatTag(ctx, rightX, floorY + 26 * trainerScale, 'LOW IMPACT • बिना जम्प', '#FFFFFF', '#2D3748', true);
+      const leftTag = isPortrait ? 'HIGH ENERGY' : 'FULL ENERGY • हाई एनर्जी';
+      const rightTag = isPortrait ? 'NO-JUMP / EASY' : 'LOW IMPACT • बिना जम्प';
+      this._drawMatTag(ctx, leftX, floorY + Math.max(24, 24 * trainerScale), leftTag, '#1E242E', '#FFFFFF');
+      this._drawMatTag(ctx, rightX, floorY + Math.max(24, 24 * trainerScale), rightTag, '#FFFFFF', '#2D3748', true);
     } else {
       const isLow = this.viewMode === 'low';
       const centerX = W * 0.5;
-      this._drawMat(ctx, centerX, floorY, 260 * trainerScale, 28 * trainerScale, '#1F242D', this.pulseEnergy);
+      const matW = isPortrait ? Math.min(W * 0.72, 250 * trainerScale) : 260 * trainerScale;
+      this._drawMat(ctx, centerX, floorY, matW, 25 * trainerScale, '#1F242D', this.pulseEnergy);
 
       const targetPose = this._computePose(this.moveId, t, isLow, isPlaying);
       if (isLow) {
@@ -121,7 +140,7 @@ class TrainerStudioCanvas {
         this.prevPoseHigh = this._lerpPose(this.prevPoseHigh, targetPose, 0.22);
       }
 
-      this._drawTrainer(ctx, centerX, floorY, trainerScale * 1.08, isLow ? this.prevPoseLow : this.prevPoseHigh, {
+      this._drawTrainer(ctx, centerX, floorY, trainerScale, isLow ? this.prevPoseLow : this.prevPoseHigh, {
         topColor: '#F5B82E',
         topShade: '#DF9B12',
         leggingColor: '#232832',
@@ -135,7 +154,7 @@ class TrainerStudioCanvas {
       this._drawMatTag(
         ctx,
         centerX,
-        floorY + 30 * trainerScale,
+        floorY + Math.max(26, 26 * trainerScale),
         isLow ? 'LOW IMPACT • बिना जम्प मोड' : 'FULL ENERGY • हाई एनर्जी मोड',
         isLow ? '#FFFFFF' : '#1E242E',
         isLow ? '#2D3748' : '#FFFFFF',

@@ -14,7 +14,7 @@ class DesiBeatAudioEngine {
     this.audioSource = 'synth'; // 'synth' | 'youtube' | 'local'
     this.volume = 0.72;
     this.muted = false;
-    this.voiceMode = 'hi'; // 'hi' | 'en' | 'beeps' | 'off'
+    this.voiceMode = 'beeps'; // 'beeps' (clean studio chimes) | 'en' | 'hi' | 'off'
 
     // Beat scheduler state (16th-note resolution)
     this.stepIndex = 0;
@@ -413,29 +413,82 @@ class DesiBeatAudioEngine {
     if (this.voiceMode === 'off' || this.muted) return;
     this.ensureContext();
     const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(isFinal ? 988 : 660, now);
-    gain.gain.setValueAtTime(isFinal ? 0.28 : 0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (isFinal ? 0.24 : 0.12));
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + (isFinal ? 0.25 : 0.13));
+
+    if (isFinal) {
+      // Warm upbeat two-note studio chime ("Ready -> GO!")
+      [587.33, 880].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + idx * 0.085;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.24, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      });
+    } else {
+      // Soft wooden marimba countdown tick (non-harsh, musical)
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(554.37, now + 0.05);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+  }
+
+  _pickNaturalVoice(langPrefix) {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+
+    // Prefer Enhanced / Premium / Natural / Siri / Google / Lekha / Rishi / Neerja voices
+    const preferredPatterns = [
+      /enhanced|premium|natural|neural/i,
+      /lekha|neerja|rishi|heera|veena|aditi|kanya/i,
+      /google.*(hindi|india|english)/i,
+      /samantha|karen|moira/i
+    ];
+
+    const matchingLang = voices.filter((v) =>
+      v.lang && v.lang.toLowerCase().startsWith(langPrefix)
+    );
+    const pool = matchingLang.length ? matchingLang : voices;
+
+    for (const regex of preferredPatterns) {
+      const hit = pool.find((v) => regex.test(v.name));
+      if (hit) return hit;
+    }
+    return pool[0] || null;
   }
 
   speakCoach(textHi, textEn) {
+    // Default 'beeps' (Studio Chimes) keeps Haryanvi songs pure with zero robotic AI voice!
     if (this.muted || this.voiceMode === 'off' || this.voiceMode === 'beeps') return;
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const text = this.voiceMode === 'hi' ? textHi : textEn;
+      const isHi = this.voiceMode === 'hi';
+      const text = isHi ? textHi : textEn;
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = this.voiceMode === 'hi' ? 'hi-IN' : 'en-IN';
-      utter.rate = 1.06;
-      utter.pitch = 1.05;
-      utter.volume = Math.min(1, this.volume + 0.15);
+      const voice = this._pickNaturalVoice(isHi ? 'hi' : 'en');
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang;
+      } else {
+        utter.lang = isHi ? 'hi-IN' : 'en-IN';
+      }
+      utter.rate = 0.98;
+      utter.pitch = 1.0;
+      utter.volume = Math.min(0.85, this.volume);
       window.speechSynthesis.speak(utter);
     } catch (_) {
       // Ignore speech synthesis errors on unsupported Smart TV browsers

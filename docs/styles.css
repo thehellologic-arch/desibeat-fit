@@ -207,58 +207,62 @@ button:focus-visible, input:focus-visible {
   display: block;
 }
 
-/* Top HUD Overlay (matches screenshot TV aesthetic!) */
+/* Top HUD Overlay (slim, unobtrusive — matches screenshot TV aesthetic!) */
 .stage-hud-top {
   position: absolute;
-  top: 18px;
-  left: 20px;
-  right: 20px;
+  top: 14px;
+  left: 16px;
+  right: 16px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   pointer-events: none;
+  z-index: 6;
 }
 
 .hud-left {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: 56%;
+  gap: 6px;
+  max-width: 62%;
 }
 
 .hud-move-pill {
-  background: rgba(23, 27, 36, 0.88);
+  background: rgba(23, 27, 36, 0.86);
   backdrop-filter: blur(10px);
   color: #ffffff;
-  padding: 10px 16px;
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(15, 20, 30, 0.18);
+  padding: 8px 14px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(15, 20, 30, 0.16);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .hud-move-top {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.72rem;
+  gap: 6px;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--accent-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hud-move-name {
-  font-size: clamp(1rem, 2.2vw, 1.48rem);
+  font-size: clamp(0.92rem, 2.2vw, 1.38rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
 .hud-move-hindi {
-  font-size: clamp(0.8rem, 1.3vw, 0.96rem);
+  font-size: clamp(0.74rem, 1.3vw, 0.92rem);
   color: rgba(255, 255, 255, 0.82);
   font-weight: 500;
 }
@@ -266,19 +270,19 @@ button:focus-visible, input:focus-visible {
 .workout-progress-wrap {
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(8px);
-  padding: 6px 10px;
-  border-radius: 10px;
+  padding: 5px 9px;
+  border-radius: 9px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: fit-content;
-  min-width: 210px;
+  min-width: 150px;
   box-shadow: var(--shadow-sm);
 }
 
 .progress-track {
   flex: 1;
-  height: 7px;
+  height: 6px;
   background: rgba(23, 27, 36, 0.12);
   border-radius: 999px;
   overflow: hidden;
@@ -293,7 +297,7 @@ button:focus-visible, input:focus-visible {
 }
 
 .progress-text {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: var(--ink-primary);
   font-variant-numeric: tabular-nums;
@@ -303,29 +307,29 @@ button:focus-visible, input:focus-visible {
 .hud-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .hud-next-box {
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
-  padding: 9px 14px;
-  border-radius: 14px;
+  padding: 8px 13px;
+  border-radius: 12px;
   box-shadow: var(--shadow-sm);
   text-align: right;
   max-width: 275px;
 }
 
 .hud-next-label {
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--ink-muted);
 }
 
 .hud-next-name {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--ink-primary);
   white-space: nowrap;
@@ -334,7 +338,7 @@ button:focus-visible, input:focus-visible {
 }
 
 .hud-kcal {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--accent-coral);
   margin-top: 1px;
@@ -342,8 +346,8 @@ button:focus-visible, input:focus-visible {
 
 .timer-ring-wrap {
   position: relative;
-  width: clamp(68px, 8vw, 94px);
-  height: clamp(68px, 8vw, 94px);
+  width: clamp(60px, 7.5vw, 88px);
+  height: clamp(60px, 7.5vw, 88px);
   border-radius: 50%;
   background: rgba(23, 27, 36, 0.92);
   box-shadow: 0 10px 26px rgba(17, 23, 35, 0.25);
@@ -389,36 +393,38 @@ button:focus-visible, input:focus-visible {
 
 .timer-digits {
   font-family: var(--font-mono);
-  font-size: clamp(1.55rem, 3.1vw, 2.25rem);
+  font-size: clamp(1.38rem, 2.9vw, 2.15rem);
   font-weight: 800;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
 
-/* Bottom HUD inside Stage */
+/* Bottom HUD inside Stage: Beat Meter + Live Beat-Synced CC Action Cue */
 .stage-hud-bottom {
   position: absolute;
-  bottom: 14px;
-  left: 20px;
-  right: 20px;
+  bottom: 12px;
+  left: 14px;
+  right: 14px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   pointer-events: none;
+  z-index: 6;
 }
 
 .beat-meter {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
-  padding: 7px 12px;
+  padding: 6px 11px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   box-shadow: var(--shadow-sm);
   pointer-events: auto;
+  flex-shrink: 0;
 }
 
 .beat-dots {
@@ -427,8 +433,8 @@ button:focus-visible, input:focus-visible {
 }
 
 .beat-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: rgba(23, 27, 36, 0.18);
   transition: transform 0.08s ease, background-color 0.08s ease;
@@ -436,7 +442,7 @@ button:focus-visible, input:focus-visible {
 
 .beat-dot.active {
   background: var(--accent-gold-strong);
-  transform: scale(1.35);
+  transform: scale(1.38);
 }
 
 .beat-dot.active.accent-one {
@@ -445,35 +451,49 @@ button:focus-visible, input:focus-visible {
 
 .beat-bpm-label {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 800;
   color: var(--ink-primary);
 }
 
 .cue-banner {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(23, 27, 36, 0.88);
   backdrop-filter: blur(8px);
-  padding: 8px 16px;
+  padding: 7px 16px;
   border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--ink-primary);
+  font-size: clamp(0.76rem, 1.5vw, 0.92rem);
+  font-weight: 700;
+  color: #ffffff;
   box-shadow: var(--shadow-sm);
   text-align: center;
-  max-width: 520px;
+  max-width: 560px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cue-beat-word {
+  background: var(--accent-gold);
+  color: var(--ink-primary);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.82em;
+  white-space: nowrap;
 }
 
 .tv-code-badge {
   background: rgba(23, 27, 36, 0.88);
   color: #ffffff;
-  padding: 7px 12px;
+  padding: 6px 11px;
   border-radius: 999px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   display: none;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   pointer-events: auto;
+  flex-shrink: 0;
 }
 
 .tv-code-badge strong {
@@ -482,23 +502,34 @@ button:focus-visible, input:focus-visible {
   letter-spacing: 0.08em;
 }
 
-/* YouTube Mini Picture-in-Picture Dock */
+/* YouTube Player: Hidden Background Audio Mode by default (NEVER blocks avatars!) */
 .yt-pip-dock {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0.01;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Optional mini-video peek ONLY if user explicitly clicks "Show Video" or iOS needs 1 tap to unlock */
+.yt-pip-dock.visible {
   position: absolute;
-  left: 20px;
-  bottom: 58px;
-  width: 240px;
+  left: 14px;
+  bottom: 54px;
+  width: 210px;
+  height: auto;
+  opacity: 1;
+  pointer-events: auto;
   background: #14171f;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
   border: 2px solid rgba(255, 255, 255, 0.25);
-  display: none;
   z-index: 15;
-}
-
-.yt-pip-dock.visible {
-  display: block;
 }
 
 .yt-pip-header {
@@ -513,9 +544,39 @@ button:focus-visible, input:focus-visible {
 }
 
 .yt-pip-frame {
-  width: 240px;
-  height: 135px;
+  width: 210px;
+  height: 118px;
   background: #000000;
+}
+
+/* Floating subtle pill when YouTube is playing in background */
+.yt-bg-pill {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(23, 27, 36, 0.85);
+  color: #ffffff;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  z-index: 9;
+  pointer-events: auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.yt-bg-pill.active {
+  display: inline-flex;
+}
+
+.yt-bg-pill button {
+  color: var(--accent-gold);
+  font-weight: 800;
+  font-size: 0.72rem;
 }
 
 /* Center Start Overlay */
@@ -901,10 +962,11 @@ button:focus-visible, input:focus-visible {
   color: var(--ink-secondary);
 }
 
-/* TV Mode (10-foot living room experience!) */
+/* Fullscreen Exercise & TV Mode (100dvh edge-to-edge on Phone, Laptop & Smart TV!) */
 body.tv-mode {
   background: #10141c;
   overflow: hidden;
+  height: 100dvh;
 }
 
 body.tv-mode .app-header,
@@ -915,28 +977,32 @@ body.tv-mode .non-tv-section {
 body.tv-mode .studio-shell {
   max-width: none;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   padding: 0;
   gap: 0;
 }
 
 body.tv-mode .stage-card {
   width: 100vw;
-  height: calc(100vh - 68px);
+  height: calc(100dvh - 64px);
   max-height: none;
+  min-height: 0;
   aspect-ratio: auto;
   border-radius: 0;
   border: none;
 }
 
 body.tv-mode .controls-dock {
-  height: 68px;
+  height: 64px;
   border-radius: 0;
   border: none;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   background: #151a24;
   color: #ffffff;
-  padding: 10px 24px;
+  padding: 8px 16px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 body.tv-mode .controls-dock .segmented {
@@ -1088,7 +1154,7 @@ body.tv-mode .tv-code-badge {
 /* Toast Notification */
 .toast {
   position: fixed;
-  bottom: 24px;
+  bottom: 76px;
   left: 50%;
   transform: translateX(-50%) translateY(20px);
   background: var(--ink-primary);
@@ -1102,6 +1168,8 @@ body.tv-mode .tv-code-badge {
   pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s ease;
   z-index: 100;
+  max-width: 92vw;
+  text-align: center;
 }
 
 .toast.show {
@@ -1109,23 +1177,46 @@ body.tv-mode .tv-code-badge {
   transform: translateX(-50%) translateY(0);
 }
 
-/* Responsive */
+/* Responsive (Mobile Portrait Optimization!) */
 @media (max-width: 860px) {
   .app-header {
-    padding: 12px 16px;
+    padding: 10px 14px;
   }
   .studio-shell {
-    padding: 14px 14px 36px;
+    padding: 12px 12px 36px;
   }
   .stage-card {
-    aspect-ratio: 4 / 3;
-    min-height: 310px;
+    aspect-ratio: 4 / 5;
+    min-height: 410px;
+    max-height: 68dvh;
+  }
+  .hud-move-top {
+    display: none;
+  }
+  .hud-move-pill {
+    padding: 6px 11px;
   }
   .hud-next-box {
     display: none;
   }
+  .stage-hud-bottom {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 6px;
+    bottom: 10px;
+  }
   .cue-banner {
-    display: none;
+    display: inline-flex;
+    font-size: 0.78rem;
+    padding: 6px 12px;
+    max-width: 96%;
+  }
+  .tv-code-badge {
+    display: none !important;
+  }
+  .yt-bg-pill {
+    top: auto;
+    bottom: 84px;
   }
   .music-panels {
     grid-template-columns: 1fr;
