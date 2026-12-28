@@ -1,0 +1,17 @@
+{
+  "name": "DesiBeat Fit — Haryanvi Dance Cardio Studio",
+  "short_name": "DesiBeat Fit",
+  "description": "Fun, beat-synced Haryanvi & Desi full-body cardio workouts with 30s/60s timer, Low-Impact No-Jump mode, YouTube song sync, and Living Room TV Phone Remote.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#171b24",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23171B24'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='84' fill='%23F5B82E'%3EDB%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

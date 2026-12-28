@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DesiBeat Fit — Haryanvi Dance Cardio &amp; Living Room TV Workout</title>
+  <meta name="description" content="Fun, beat-synced Haryanvi &amp; Desi full-body cardio workouts with 30s/60s timer, Low-Impact No-Jump mode, YouTube song sync, and Living Room TV Phone Remote." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23171B24'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%23F5B82E'%3EDB%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#171b24" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">DB</div>
+      <div>
+        <h1 class="brand-title">DesiBeat Fit <span style="font-weight:600;color:#d99506;">देसी बीट</span></h1>
+        <div class="brand-sub">हरियाणवी बीट फुल-बॉडी कार्डियो • Zero Equipment</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="openTvModalBtn" class="btn btn-outline" type="button">
+        <span id="remoteDot" class="status-dot"></span>
+        <span>TV &amp; Phone Remote</span>
+      </button>
+      <button id="tvModeBtn" class="btn btn-gold" type="button">
+        📺 TV Mode
+      </button>
+    </div>
+  </header>
+
+  <main class="studio-shell">
+    <!-- Hero TV Guided Workout Stage (modeled on the user's living-room TV screenshot) -->
+    <section class="stage-card" id="stageCard" aria-label="Live Guided Cardio Workout Stage">
+      <canvas id="trainerCanvas"></canvas>
+
+      <!-- Top HUD -->
+      <div class="stage-hud-top">
+        <div class="hud-left">
+          <div class="hud-move-pill">
+            <div class="hud-move-top">
+              <span id="hudTrackLabel">Aankhya Ka Yo Kajal Vibe</span>
+              <span>•</span>
+              <span id="hudTargetLabel">Legs &amp; Glutes</span>
+            </div>
+            <div class="hud-move-name" id="hudMoveName">Side-to-Side Squat Tap</div>
+            <div class="hud-move-hindi" id="hudMoveHindi">साइड स्क्वाट टैप</div>
+          </div>
+
+          <div class="workout-progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="workoutProgressFill"></div>
+            </div>
+            <span class="progress-text" id="workoutStepCounter">1 / 10</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-next-box">
+            <div class="hud-next-label">अगला स्टेप • Next Up</div>
+            <div class="hud-next-name" id="hudNextName">Kajal Shoulder Pop</div>
+            <div class="hud-kcal" id="hudKcal">🔥 0 kcal burned</div>
+          </div>
+
+          <div class="timer-ring-wrap" id="timerRingWrap" aria-live="polite">
+            <svg class="timer-svg" viewBox="0 0 100 100">
+              <circle class="timer-bg-circle" cx="50" cy="50" r="44"></circle>
+              <circle class="timer-fg-circle" id="timerFgCircle" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"></circle>
+            </svg>
+            <span class="timer-digits" id="timerDigits">30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Mini YouTube Video Dock -->
+      <div class="yt-pip-dock" id="ytPipDock">
+        <div class="yt-pip-header">
+          <span>▶ YouTube Song Sync</span>
+          <button id="closeYtBtn" type="button" style="color:#fff;font-weight:800;font-size:0.8rem;">✕</button>
+        </div>
+        <div class="yt-pip-frame" id="ytPlayerMount"></div>
+      </div>
+
+      <!-- Bottom HUD -->
+      <div class="stage-hud-bottom">
+        <div class="beat-meter" title="Live Beat Rhythm & BPM">
+          <div class="beat-dots" id="beatDots">
+            <span class="beat-dot"></span>
+            <span class="beat-dot"></span>
+            <span class="beat-dot"></span>
+            <span class="beat-dot"></span>
+          </div>
+          <span class="beat-bpm-label" id="hudBpmLabel">128 BPM</span>
+        </div>
+
+        <div class="cue-banner" id="hudCueBanner">
+          दाएं-बाएं कदम रखें, हल्का स्क्वाट करें और बीट पर उठें
+        </div>
+
+        <button class="tv-code-badge" id="stageTvBadge" type="button">
+          <span>📱 Remote Code:</span>
+          <strong id="stageRoomCode">----</strong>
+        </button>
+      </div>
+
+      <!-- Start / Pause Center Overlay -->
+      <div class="stage-overlay" id="stageOverlay">
+        <button class="big-play-btn" id="overlayPlayBtn" type="button">
+          <span>▶</span>
+          <span>शुरू करें • Start Workout</span>
+        </button>
+        <div class="overlay-sub" id="overlaySubText">
+          देसी बीट पर 30-सेकंड फुल-बॉडी कार्डियो • कोई वेट नहीं
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Control Dock -->
+    <section class="controls-dock" aria-label="Workout Controls">
+      <div class="control-group">
+        <button class="icon-btn" id="prevStepBtn" type="button" title="Previous Step (Left Arrow)">⏮</button>
+        <button class="icon-btn play-main" id="playPauseBtn" type="button" title="Play / Pause (Space)">▶</button>
+        <button class="icon-btn" id="nextStepBtn" type="button" title="Next Step (Right Arrow)">⏭</button>
+        <button class="icon-btn" id="restartBtn" type="button" title="Restart Workout">↺</button>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Timer</span>
+        <div class="segmented" id="durationToggle">
+          <button class="seg-btn active" data-sec="30" type="button">30s</button>
+          <button class="seg-btn" data-sec="45" type="button">45s</button>
+          <button class="seg-btn" data-sec="60" type="button">60s</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Trainer</span>
+        <div class="segmented" id="viewModeToggle">
+          <button class="seg-btn active" data-view="dual" type="button">दोनों (Dual)</button>
+          <button class="seg-btn" data-view="high" type="button">High</button>
+          <button class="seg-btn" data-view="low" type="button">No-Jump</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Beat BPM</span>
+        <button class="icon-btn" id="bpmDownBtn" type="button" title="Slower BPM">−</button>
+        <button class="btn btn-subtle" id="tapTempoBtn" type="button" title="Tap along with any song to sync speed">Tap BPM</button>
+        <button class="icon-btn" id="bpmUpBtn" type="button" title="Faster BPM">+</button>
+      </div>
+
+      <div class="control-group">
+        <button class="btn btn-outline" id="voiceToggleBtn" type="button" title="Toggle Hindi/English Voice Coach">🎙️ हिंदी Coach</button>
+        <button class="btn btn-outline" id="muteBtn" type="button" title="Mute / Unmute Audio">🔊</button>
+        <button class="btn btn-subtle" id="fullscreenBtn" type="button" title="Fullscreen (F)">⛶ Full</button>
+        <button class="btn btn-outline" id="exitTvModeBtn" type="button" style="display:none;">Exit TV</button>
+      </div>
+    </section>
+
+    <!-- Routine Sequence Strip -->
+    <section class="section-card non-tv-section" aria-label="Workout Moves Queue">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">आज के फुल-बॉडी कार्डियो स्टेप्स (Workout Sequence)</h2>
+          <p class="section-sub">किसी भी स्टेप पर क्लिक करके सीधे वहाँ से शुरू करें — हर स्टेप गाने की बीट पर ऑटो-सिंक है</p>
+        </div>
+        <span class="helper-note" id="totalDurationBadge">कुल समय: 5 Min • 10 Steps</span>
+      </div>
+      <div class="routine-strip" id="routineStrip"></div>
+    </section>
+
+    <!-- Haryanvi Playlists Section -->
+    <section class="section-card non-tv-section" aria-label="Haryanvi Dance Workouts">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">देसी हरियाणवी कार्डियो वाइब्स (Pick a Vibe)</h2>
+          <p class="section-sub">इनबिल्ट ढोल-बीट तुरंत चलेगी (बिना Ads) — या नीचे किसी भी असली YouTube / MP3 गाने से सिंक करें</p>
+        </div>
+        <div class="segmented" id="audioSourceToggle">
+          <button class="seg-btn active" data-source="synth" type="button">🥁 Desi Beats</button>
+          <button class="seg-btn" data-source="youtube" type="button">▶ YouTube Song</button>
+          <button class="seg-btn" data-source="local" type="button">🎵 My MP3</button>
+        </div>
+      </div>
+
+      <div class="tracks-grid" id="tracksGrid"></div>
+    </section>
+
+    <!-- YouTube & Local MP3 Sync Section -->
+    <section class="section-card non-tv-section" aria-label="Custom Song & YouTube Sync">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">अपना पसंदीदा हरियाणवी गाना जोड़ें (YouTube या MP3)</h2>
+          <p class="section-sub">कोई भी लेटेस्ट गाना (आंखियां का यो काजल, कोका कोला, कबूतरी, 52 गज का दामन) पेस्ट करें — और Tap BPM दबाकर बीट लॉक करें</p>
+        </div>
+      </div>
+
+      <div class="music-panels">
+        <div class="music-box">
+          <div class="music-box-title">
+            <span>▶ YouTube Song Sync (Legal Embed)</span>
+            <span class="helper-note">ऑफिशियल YouTube प्लेयर</span>
+          </div>
+          <div class="input-row">
+            <input id="ytUrlInput" class="text-input" type="url" placeholder="YouTube लिंक पेस्ट करें (e.g. youtube.com/watch?v=...)" />
+            <button id="loadYtBtn" class="btn btn-primary" type="button">Load Song</button>
+          </div>
+          <div class="quick-search-chips">
+            <span class="helper-note" style="align-self:center;">YouTube पर खोजें:</span>
+            <a class="chip-link" href="https://www.youtube.com/results?search_query=Teri+Aakhya+Ka+Yo+Kajal+song" target="_blank" rel="noopener">आंखियां का यो काजल ↗</a>
+            <a class="chip-link" href="https://www.youtube.com/results?search_query=Coca+Cola+Haryanvi+song" target="_blank" rel="noopener">कोका कोला ↗</a>
+            <a class="chip-link" href="https://www.youtube.com/results?search_query=Kabootar+Renuka+Panwar+song" target="_blank" rel="noopener">कबूतरी ↗</a>
+            <a class="chip-link" href="https://www.youtube.com/results?search_query=52+Gaj+Ka+Daman+song" target="_blank" rel="noopener">52 गज का दामन ↗</a>
+            <a class="chip-link" href="https://www.youtube.com/results?search_query=Gypsy+Haryanvi+song" target="_blank" rel="noopener">जिप्सी ↗</a>
+          </div>
+        </div>
+
+        <div class="music-box">
+          <div class="music-box-title">
+            <span>🎵 अपने फोन / लैपटॉप का MP3 चलाएं</span>
+            <span class="helper-note">Zero Ads • Private</span>
+          </div>
+          <label class="file-drop-label" for="localAudioInput">
+            <span id="localFileLabel">कोई भी MP3 / M4A गाना चुनें...</span>
+            <span class="btn btn-subtle" style="pointer-events:none;padding:6px 12px;">Browse</span>
+            <input id="localAudioInput" type="file" accept="audio/*" hidden />
+          </label>
+          <p class="helper-note">
+            टिप: गाना चलने के बाद ऊपर <strong>Tap BPM</strong> बटन को गाने की बीट पर 4 बार दबाएं — दोनों ट्रेनर उसी बीट पर नाचने लगेंगे!
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TV & Phone Remote Modal -->
+  <div class="modal-backdrop" id="tvModal" role="dialog" aria-modal="true" aria-labelledby="tvModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="tvModalTitle">📺 TV पर चलाएं और फोन से रिमोट कंट्रोल करें</h2>
+        <button class="icon-btn" id="closeTvModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="tv-pair-grid">
+        <div class="qr-box" id="qrBox">
+          <span class="helper-note">Loading QR...</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="control-label">TV Pairing Code</div>
+          <div class="room-code-display" id="modalRoomCode">----</div>
+          <div class="helper-note" id="pairingStatusText">फोन से QR स्कैन करें या /remote खोलें</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button class="btn btn-gold" id="copyRemoteUrlBtn" type="button">📋 Remote लिंक कॉपी करें</button>
+            <a class="btn btn-outline" id="openRemoteTabLink" href="./remote.html" target="_blank" rel="noopener">📱 Remote खोलें</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps-list">
+        <strong>टीवी पर चलाने के 3 सबसे आसान तरीके:</strong>
+        <div>1. <strong>Smart TV ब्राउज़र + Phone Remote:</strong> टीवी के ब्राउज़र में यही वेबसाइट खोलें, <strong>TV Mode</strong> दबाएं, और फोन से ऊपर वाला QR कोड स्कैन करके रिमोट की तरह गाने/टाइमर बदलें।</div>
+        <div>2. <strong>TV रिमोट कीज़ सपोर्ट:</strong> Smart TV रिमोट के <code>OK / Space</code> से Play/Pause और <code>Left / Right</code> से अगला-पिछला स्टेप बदलें।</div>
+        <div>3. <strong>Cast / Screen Mirror:</strong> Android (Smart View / Cast) या iPhone (AirPlay) से सीधे लिविंग रूम टीवी पर मिरर करें।</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workout Complete Summary Modal -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:2.6rem;">🎉🔥</div>
+      <h2 class="modal-title" id="summaryTitle">शाबाश! वर्कआउट पूरा हुआ!</h2>
+      <p class="section-sub" id="summarySubtitle">आपने देसी बीट पर शानदार फुल-बॉडी कार्डियो किया</p>
+
+      <div class="summary-stats">
+        <div class="stat-tile">
+          <div class="stat-value" id="statMinutes">5:00</div>
+          <div class="stat-label">कुल समय</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" id="statKcal">42</div>
+          <div class="stat-label">Est. Calories</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" id="statMoves">10</div>
+          <div class="stat-label">Steps Done</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
+        <button class="btn btn-gold" id="playNextTrackBtn" type="button">▶ अगला हरियाणवी गाना लगाओ!</button>
+        <button class="btn btn-outline" id="replayTrackBtn" type="button">↺ फिर से करें</button>
+        <button class="btn btn-subtle" id="closeSummaryBtn" type="button">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./qrcode.bundle.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="./workouts.js"></script>
+  <script src="./audio-engine.js"></script>
+  <script src="./trainer-canvas.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "desibeat-fit",
+  "version": "1.0.0",
+  "description": "Desi Haryanvi Beat-Synced Full-Body Cardio Workout Studio with TV Mode & Phone Remote",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DesiBeat Fit — Phone Remote for TV</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23171B24'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%23F5B82E'%3EDB%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --ink: #171b24;
+      --muted: #5f697b;
+      --gold: #f5b82e;
+      --teal: #0f967c;
+      --border: rgba(23, 27, 36, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .remote-wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .remote-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--ink);
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 18px;
+    }
+    .remote-title { font-size: 1rem; font-weight: 800; }
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      color: var(--gold);
+    }
+    .pill.live { background: rgba(15, 150, 124, 0.25); color: #6ef0d2; }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      font-family: inherit;
+      background: var(--bg);
+      min-width: 0;
+    }
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      border-radius: 14px;
+      transition: transform 0.12s ease;
+    }
+    button:active { transform: scale(0.96); }
+    .btn-dark { background: var(--ink); color: #fff; padding: 12px 16px; }
+    .btn-gold { background: var(--gold); color: var(--ink); padding: 14px 18px; font-size: 1rem; }
+    .btn-soft { background: #ebeff4; color: var(--ink); padding: 12px 14px; }
+    .btn-soft.active { background: var(--gold); color: var(--ink); }
+    .now-playing {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .big-timer {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: var(--ink);
+      color: var(--gold);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .transport {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 1fr;
+      gap: 10px;
+    }
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .track-btn {
+      text-align: left;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1.5px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .track-btn.active {
+      background: #fffdf5;
+      border-color: var(--gold);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="remote-wrap">
+    <div class="remote-header">
+      <div>
+        <div class="remote-title">📱 DesiBeat TV Remote</div>
+        <div style="font-size:0.74rem;color:rgba(255,255,255,0.72);">लिविंग रूम टीवी कंट्रोलर</div>
+      </div>
+      <span class="pill" id="connPill">Not Connected</span>
+    </div>
+
+    <!-- Room Connect Card -->
+    <section class="card" id="connectCard">
+      <div class="label">TV स्क्रीन पर दिखने वाला 4-Digit कोड डालें</div>
+      <div class="row">
+        <input id="roomCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="जैसे 4829" />
+        <button id="connectBtn" class="btn-gold" type="button">Connect</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);" id="connectMsg">
+        टीवी पर TV Mode या "TV &amp; Phone Remote" खोलने पर कोड दिखेगा।
+      </div>
+    </section>
+
+    <!-- Active Remote Controls -->
+    <div id="remoteControls" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="card">
+        <div class="now-playing">
+          <div>
+            <div class="label" id="rTrackTitle">Aankhya Ka Yo Kajal</div>
+            <div style="font-size:1.1rem;font-weight:800;" id="rMoveName">Side-to-Side Squat Tap</div>
+            <div style="font-size:0.88rem;color:var(--muted);" id="rMoveHindi">साइड स्क्वाट टैप</div>
+          </div>
+          <div class="big-timer" id="rTimer">30</div>
+        </div>
+
+        <div class="transport">
+          <button class="btn-soft" id="rPrevBtn" type="button">⏮ Prev</button>
+          <button class="btn-gold" id="rPlayBtn" type="button">▶ Play / Pause</button>
+          <button class="btn-soft" id="rNextBtn" type="button">Next ⏭</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="label">Timer &amp; Trainer Mode</div>
+        <div class="seg-3" id="rDurGroup">
+          <button class="btn-soft active" data-sec="30" type="button">30s</button>
+          <button class="btn-soft" data-sec="45" type="button">45s</button>
+          <button class="btn-soft" data-sec="60" type="button">60s</button>
+        </div>
+        <div class="seg-3" id="rViewGroup">
+          <button class="btn-soft active" data-view="dual" type="button">Dual</button>
+          <button class="btn-soft" data-view="high" type="button">High</button>
+          <button class="btn-soft" data-view="low" type="button">No-Jump</button>
+        </div>
+        <div class="row">
+          <button class="btn-soft" id="rBpmDown" type="button" style="flex:1;">− BPM</button>
+          <div style="font-weight:800;min-width:86px;text-align:center;" id="rBpmVal">128 BPM</div>
+          <button class="btn-soft" id="rBpmUp" type="button" style="flex:1;">+ BPM</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="label">हरियाणवी गाना बदलें (Switch Song on TV)</div>
+        <div class="track-list" id="rTrackList"></div>
+      </section>
+
+      <section class="card">
+        <div class="label">TV पर YouTube गाना भेजें</div>
+        <div class="row">
+          <input id="rYtInput" type="url" placeholder="YouTube लिंक पेस्ट करें..." />
+          <button class="btn-dark" id="rYtSendBtn" type="button">Send</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="./workouts.js"></script>
+  <script src="./remote.js"></script>
+</body>
+</html>
