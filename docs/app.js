@@ -87,11 +87,8 @@
     ytUrlInput: document.getElementById('ytUrlInput'),
     loadYtBtn: document.getElementById('loadYtBtn'),
     ytPipDock: document.getElementById('ytPipDock'),
-    ytBgPill: document.getElementById('ytBgPill'),
-    ytBgStatus: document.getElementById('ytBgStatus'),
-    toggleYtVideoBtn: document.getElementById('toggleYtVideoBtn'),
-    stopYtBgBtn: document.getElementById('stopYtBgBtn'),
     closeYtBtn: document.getElementById('closeYtBtn'),
+    stageCard: document.getElementById('stageCard'),
     localAudioInput: document.getElementById('localAudioInput'),
     localFileLabel: document.getElementById('localFileLabel'),
     summaryModal: document.getElementById('summaryModal'),
@@ -107,8 +104,21 @@
   const RING_CIRCUMFERENCE = 2 * Math.PI * 44; // 276.46
   let timerInterval = null;
   let toastTimeout = null;
+  let controlsHideTimer = null;
   let tapTimestamps = [];
   let lastStateSyncTs = 0;
+
+  function scheduleHideControls() {
+    clearTimeout(controlsHideTimer);
+    document.body.classList.remove('controls-hidden');
+    if (state.tvMode && state.isPlaying) {
+      controlsHideTimer = setTimeout(() => {
+        if (state.tvMode && state.isPlaying) {
+          document.body.classList.add('controls-hidden');
+        }
+      }, 3000);
+    }
+  }
 
   function currentTrack() {
     return TRACKS[state.trackIndex];
@@ -129,10 +139,12 @@
   }
 
   function showToast(msg) {
+    // Keep fullscreen screen 100% pure without floating toasts covering avatars
+    if (state.tvMode && state.isPlaying) return;
     el.toast.textContent = msg;
     el.toast.classList.add('show');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => el.toast.classList.remove('show'), 2600);
+    toastTimeout = setTimeout(() => el.toast.classList.remove('show'), 2400);
   }
 
   function updateUI() {
@@ -169,11 +181,9 @@
     el.stageOverlay.classList.toggle('hidden', state.isPlaying);
     el.overlaySubText.textContent = `${track.hindiTitle} • ${state.bpm} BPM • ${state.stepDuration}s per step`;
 
-    // YouTube Background Audio visibility state
-    const ytActive = state.audioSource === 'youtube' && Boolean(state.ytVideoId);
-    el.ytBgPill.classList.toggle('active', ytActive);
-    el.ytPipDock.classList.toggle('visible', ytActive && state.ytShowVideo);
-    el.toggleYtVideoBtn.textContent = state.ytShowVideo ? 'Video छुपाएं' : 'Video देखें';
+    // YouTube player stays completely hidden in background unless iOS needs initial unlock outside fullscreen
+    const ytNeedsTap = state.audioSource === 'youtube' && Boolean(state.ytVideoId) && state.ytShowVideo && !state.tvMode;
+    el.ytPipDock.classList.toggle('visible', ytNeedsTap);
 
     // Update trainer canvas move & mode
     studioCanvas.setMove(move.id);
@@ -273,7 +283,7 @@
     showToast(`🎵 ${track.hindiTitle} (${track.bpm} BPM)`);
 
     if (autoStart) {
-      startWorkout();
+      startWorkout(true);
     }
   }
 
@@ -283,7 +293,7 @@
     state.moveIndex = idx;
     state.timeLeft = state.stepDuration;
     const move = currentMove();
-    audio.speakCoach(`अगला स्टेप, ${move.hindi}`, `Next move, ${move.name}`);
+    audio.speakCoach(move.hindi, move.name);
     updateUI();
   }
 
@@ -291,7 +301,10 @@
     if (enterFullscreen && !state.tvMode) {
       setTvMode(true, true);
     }
-    if (state.isPlaying) return;
+    if (state.isPlaying) {
+      scheduleHideControls();
+      return;
+    }
     state.isPlaying = true;
     audio.setBpm(state.bpm);
     audio.setGroove(currentTrack().groove);
@@ -309,6 +322,7 @@
     clearInterval(timerInterval);
     timerInterval = setInterval(onTimerTick, 1000);
     updateUI();
+    scheduleHideControls();
   }
 
   function pauseWorkout() {
@@ -322,6 +336,8 @@
       try { state.ytPlayer.pauseVideo(); } catch (_) {}
     }
     releaseWakeLock();
+    clearTimeout(controlsHideTimer);
+    document.body.classList.remove('controls-hidden');
     updateUI();
   }
 
@@ -525,10 +541,10 @@
 
     state.ytVideoId = videoId;
     state.audioSource = 'youtube';
-    state.ytShowVideo = false; // Stay hidden in background so avatars fill full screen!
+    state.ytShowVideo = false; // Always hidden in background during fullscreen workout!
     audio.setAudioSource('youtube');
 
-    // Automatically enter Fullscreen Workout Mode so user can exercise immediately!
+    // Enter Pure Fullscreen Mode immediately (music plays invisibly in background)
     setTvMode(true, true);
     startWorkout(false);
 
@@ -550,24 +566,31 @@
           events: {
             onReady: (evt) => {
               try { evt.target.playVideo(); } catch (_) {}
-              // On iOS Safari, if autoplay is blocked after 1.5s, briefly offer the play tap box
+              // On iOS Safari, if autoplay is blocked after 1.6s, briefly exit fullscreen to tap Play in setup box
               setTimeout(() => {
                 if (!state.ytPlayer || typeof state.ytPlayer.getPlayerState !== 'function') return;
                 const pState = state.ytPlayer.getPlayerState();
                 if (state.audioSource === 'youtube' && pState !== 1 && pState !== 3) {
                   state.ytShowVideo = true;
-                  el.ytBgStatus.textContent = '▶ Tap Play once to start song';
+                  setTvMode(false, true);
                   updateUI();
+                  el.ytPipDock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  showToast('▶ ऑडियो ऑन करने के लिए 1 बार YouTube Play दबाएं');
                 }
               }, 1600);
             },
             onStateChange: (evt) => {
-              // 1 === PLAYING: Automatically hide video into background audio mode!
+              // 1 === PLAYING: Immediately hide YouTube into background audio & go Pure Fullscreen!
               if (evt.data === 1) {
                 state.ytShowVideo = false;
-                el.ytBgStatus.textContent = '🎵 YouTube Audio (Background)';
+                if (!state.tvMode) {
+                  setTvMode(true, true);
+                }
+                if (!state.isPlaying) {
+                  startWorkout(false);
+                }
                 updateUI();
-                showToast('🎵 गाना बैकग्राउंड में चल रहा है! Tap BPM से बीट मैच करें');
+                scheduleHideControls();
               }
             },
             onError: () => {
@@ -579,20 +602,26 @@
       }
     });
     updateUI();
+    scheduleHideControls();
   }
 
-  // Fullscreen Exercise & TV Mode
+  // Pure Fullscreen Exercise & TV Mode
   function setTvMode(enabled, silent = false) {
     state.tvMode = Boolean(enabled);
     document.body.classList.toggle('tv-mode', state.tvMode);
+    if (!state.tvMode) {
+      document.body.classList.remove('controls-hidden');
+      clearTimeout(controlsHideTimer);
+    }
     el.exitTvModeBtn.style.display = state.tvMode ? 'inline-flex' : 'none';
     setTimeout(() => studioCanvas.resize(), 60);
     setTimeout(() => studioCanvas.resize(), 220);
 
     if (state.tvMode) {
       ensureRoomCreated();
+      scheduleHideControls();
       if (!silent) {
-        showToast('📺 Fullscreen Workout Mode ऑन!');
+        showToast('📺 Fullscreen Mode ऑन!');
       }
     }
   }
@@ -900,21 +929,29 @@
   el.ytUrlInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') loadYouTubeSong(el.ytUrlInput.value);
   });
-  // Hide video while keeping YouTube audio playing in background!
+  // Hide setup box while keeping YouTube audio playing in background
   el.closeYtBtn.addEventListener('click', () => {
     state.ytShowVideo = false;
-    updateUI();
-    showToast('🎵 गाना बैकग्राउंड में चल रहा है');
-  });
-  el.toggleYtVideoBtn.addEventListener('click', () => {
-    state.ytShowVideo = !state.ytShowVideo;
+    setTvMode(true, true);
     updateUI();
   });
-  el.stopYtBgBtn.addEventListener('click', () => {
-    state.ytVideoId = null;
-    state.ytShowVideo = false;
-    setAudioSource('synth');
-    showToast('🥁 Desi Beats पर वापस स्विच किया गया');
+
+  // Tap anywhere on fullscreen stage to temporarily reveal controls, then auto-hide again
+  el.stageCard.addEventListener('click', () => {
+    if (state.tvMode && state.isPlaying) {
+      if (document.body.classList.contains('controls-hidden')) {
+        scheduleHideControls();
+      } else {
+        clearTimeout(controlsHideTimer);
+        document.body.classList.add('controls-hidden');
+      }
+    }
+  });
+
+  document.querySelector('.controls-dock').addEventListener('click', () => {
+    if (state.tvMode && state.isPlaying) {
+      scheduleHideControls();
+    }
   });
 
   el.localAudioInput.addEventListener('change', (e) => {
@@ -928,7 +965,7 @@
     startWorkout(false);
     audio.localAudio.play().catch(() => {});
     updateUI();
-    showToast(`🎵 लोड हो गया: ${name}`);
+    scheduleHideControls();
   });
 
   // Summary Modal Actions

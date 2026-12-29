@@ -77,23 +77,7 @@
         </div>
       </div>
 
-      <!-- Background YouTube Audio Status Pill (video stays hidden so avatars stay 100% clear!) -->
-      <div class="yt-bg-pill" id="ytBgPill">
-        <span id="ytBgStatus">🎵 YouTube Audio Active</span>
-        <button id="toggleYtVideoBtn" type="button">Video देखें</button>
-        <button id="stopYtBgBtn" type="button" style="color:#ff8a75;">✕</button>
-      </div>
-
-      <!-- YouTube Player (hidden offscreen in background audio mode by default) -->
-      <div class="yt-pip-dock" id="ytPipDock">
-        <div class="yt-pip-header">
-          <span>▶ Tap Play once if paused, then Hide</span>
-          <button id="closeYtBtn" type="button" style="color:#f5b82e;font-weight:800;font-size:0.75rem;">Hide Video</button>
-        </div>
-        <div class="yt-pip-frame" id="ytPlayerMount"></div>
-      </div>
-
-      <!-- Bottom HUD -->
+      <!-- Bottom HUD (only shown in preview mode; automatically hidden in Pure Fullscreen Mode) -->
       <div class="stage-hud-bottom">
         <div class="beat-meter" title="Live Beat Rhythm & BPM">
           <div class="beat-dots" id="beatDots">
@@ -216,7 +200,15 @@
           </div>
           <div class="input-row">
             <input id="ytUrlInput" class="text-input" type="url" placeholder="YouTube लिंक पेस्ट करें (e.g. youtube.com/watch?v=...)" />
-            <button id="loadYtBtn" class="btn btn-primary" type="button">Load Song</button>
+            <button id="loadYtBtn" class="btn btn-primary" type="button">Load &amp; Play</button>
+          </div>
+          <!-- Background YouTube Audio Player (completely invisible in Fullscreen Mode!) -->
+          <div class="yt-pip-dock" id="ytPipDock">
+            <div class="yt-pip-header">
+              <span id="ytSetupPrompt">▶ iPhone पर ऑडियो शुरू करने के लिए 1 बार Play दबाएं</span>
+              <button id="closeYtBtn" type="button" style="color:#f5b82e;font-weight:800;font-size:0.75rem;">Hide</button>
+            </div>
+            <div class="yt-pip-frame" id="ytPlayerMount"></div>
           </div>
           <div class="quick-search-chips">
             <span class="helper-note" style="align-self:center;">YouTube पर खोजें:</span>

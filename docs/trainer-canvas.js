@@ -64,24 +64,24 @@ class TrainerStudioCanvas {
 
     this._drawStudioEnvironment(ctx, W, H);
 
-    // Determine responsive trainer layout (big & clear on both portrait phone AND living room TV!)
+    // Determine responsive full-screen trainer layout with guaranteed top safe-zone
     const isPortrait = H > W * 1.05;
-    const floorY = isPortrait ? H * 0.77 : H * 0.81;
+    const topSafe = isPortrait ? Math.max(92, H * 0.14) : Math.max(82, H * 0.15);
+    const bottomSafe = isPortrait ? Math.max(58, H * 0.1) : Math.max(52, H * 0.1);
+    const usableH = Math.max(220, H - topSafe - bottomSafe);
+    const floorY = topSafe + usableH * 0.94;
 
-    // Make trainers boldly fill the clean studio stage without ever clipping HUDs or edges
+    // Trainer total anatomical height from feet (0) to top of raised hands/head is ~235 units
+    const maxScaleByH = usableH / 245;
     let trainerScale;
     if (this.viewMode === 'dual') {
-      if (isPortrait) {
-        trainerScale = Math.min(W / 320, H / 410);
-      } else {
-        trainerScale = Math.min(W / 540, H / 335);
-      }
+      const maxScaleByW = isPortrait ? (W * 0.45) / 138 : (W * 0.42) / 165;
+      trainerScale = Math.min(maxScaleByH, maxScaleByW);
     } else {
-      trainerScale = isPortrait
-        ? Math.min(W / 215, H / 315)
-        : Math.min(W / 360, H / 315);
+      const maxScaleByW = (W * 0.72) / 160;
+      trainerScale = Math.min(maxScaleByH, maxScaleByW);
     }
-    trainerScale = Math.max(0.72, Math.min(2.05, trainerScale));
+    trainerScale = Math.max(0.75, Math.min(2.6, trainerScale));
 
     // Animation cycle (2 beats = 1 full left-right groove cycle)
     const t = isPlaying ? this.totalBeats * Math.PI : Math.sin(performance.now() * 0.0018) * 0.25;
@@ -89,8 +89,8 @@ class TrainerStudioCanvas {
     if (this.viewMode === 'dual') {
       const leftX = isPortrait ? W * 0.27 : W * 0.31;
       const rightX = isPortrait ? W * 0.73 : W * 0.69;
-      const matW = isPortrait ? Math.min(W * 0.42, 175 * trainerScale) : 210 * trainerScale;
-      const matH = 22 * trainerScale;
+      const matW = isPortrait ? Math.min(W * 0.42, 180 * trainerScale) : Math.min(W * 0.34, 220 * trainerScale);
+      const matH = 22 * Math.min(trainerScale, 1.5);
 
       this._drawMat(ctx, leftX, floorY, matW, matH, '#1F242D', this.pulseEnergy);
       this._drawMat(ctx, rightX, floorY, matW, matH, '#1F242D', this.pulseEnergy * 0.6);
@@ -123,15 +123,15 @@ class TrainerStudioCanvas {
         ponytailSide: 1
       });
 
-      const leftTag = isPortrait ? 'HIGH ENERGY' : 'FULL ENERGY • हाई एनर्जी';
-      const rightTag = isPortrait ? 'NO-JUMP / EASY' : 'LOW IMPACT • बिना जम्प';
-      this._drawMatTag(ctx, leftX, floorY + Math.max(24, 24 * trainerScale), leftTag, '#1E242E', '#FFFFFF');
-      this._drawMatTag(ctx, rightX, floorY + Math.max(24, 24 * trainerScale), rightTag, '#FFFFFF', '#2D3748', true);
+      const leftTag = isPortrait ? 'HIGH' : 'FULL ENERGY';
+      const rightTag = isPortrait ? 'NO-JUMP' : 'LOW IMPACT • NO-JUMP';
+      this._drawMatTag(ctx, leftX, floorY + Math.max(22, 22 * Math.min(trainerScale, 1.4)), leftTag, '#1E242E', '#FFFFFF');
+      this._drawMatTag(ctx, rightX, floorY + Math.max(22, 22 * Math.min(trainerScale, 1.4)), rightTag, '#FFFFFF', '#2D3748', true);
     } else {
       const isLow = this.viewMode === 'low';
       const centerX = W * 0.5;
-      const matW = isPortrait ? Math.min(W * 0.72, 250 * trainerScale) : 260 * trainerScale;
-      this._drawMat(ctx, centerX, floorY, matW, 25 * trainerScale, '#1F242D', this.pulseEnergy);
+      const matW = isPortrait ? Math.min(W * 0.74, 240 * trainerScale) : Math.min(W * 0.44, 280 * trainerScale);
+      this._drawMat(ctx, centerX, floorY, matW, 24 * Math.min(trainerScale, 1.5), '#1F242D', this.pulseEnergy);
 
       const targetPose = this._computePose(this.moveId, t, isLow, isPlaying);
       if (isLow) {
@@ -154,8 +154,8 @@ class TrainerStudioCanvas {
       this._drawMatTag(
         ctx,
         centerX,
-        floorY + Math.max(26, 26 * trainerScale),
-        isLow ? 'LOW IMPACT • बिना जम्प मोड' : 'FULL ENERGY • हाई एनर्जी मोड',
+        floorY + Math.max(24, 24 * Math.min(trainerScale, 1.4)),
+        isLow ? 'LOW IMPACT • NO-JUMP' : 'FULL ENERGY',
         isLow ? '#FFFFFF' : '#1E242E',
         isLow ? '#2D3748' : '#FFFFFF',
         isLow

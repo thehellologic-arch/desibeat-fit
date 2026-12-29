@@ -962,9 +962,9 @@ button:focus-visible, input:focus-visible {
   color: var(--ink-secondary);
 }
 
-/* Fullscreen Exercise & TV Mode (100dvh edge-to-edge on Phone, Laptop & Smart TV!) */
+/* Pure Fullscreen Exercise & TV Mode (100vw x 100dvh — ZERO clutter over avatars!) */
 body.tv-mode {
-  background: #10141c;
+  background: #e6ebf1;
   overflow: hidden;
   height: 100dvh;
 }
@@ -983,34 +983,94 @@ body.tv-mode .studio-shell {
 }
 
 body.tv-mode .stage-card {
+  position: fixed;
+  inset: 0;
   width: 100vw;
-  height: calc(100dvh - 64px);
+  height: 100dvh;
   max-height: none;
   min-height: 0;
   aspect-ratio: auto;
   border-radius: 0;
   border: none;
+  box-shadow: none;
 }
 
+/* Keep ONLY extreme top-left minimal title + extreme top-right circular timer in fullscreen */
+body.tv-mode .stage-hud-top {
+  top: max(10px, env(safe-area-inset-top));
+  left: 14px;
+  right: 14px;
+  align-items: center;
+}
+
+body.tv-mode .hud-move-pill {
+  background: rgba(23, 27, 36, 0.72);
+  padding: 6px 12px;
+  border-radius: 10px;
+  gap: 1px;
+}
+
+body.tv-mode .hud-move-top,
+body.tv-mode .hud-move-hindi,
+body.tv-mode .hud-next-box,
+body.tv-mode .stage-hud-bottom,
+body.tv-mode .yt-bg-pill {
+  display: none !important;
+}
+
+body.tv-mode .hud-move-name {
+  font-size: clamp(0.84rem, 1.8vw, 1.15rem);
+}
+
+body.tv-mode .workout-progress-wrap {
+  background: rgba(255, 255, 255, 0.78);
+  padding: 3px 8px;
+  min-width: 120px;
+}
+
+body.tv-mode .timer-ring-wrap {
+  width: clamp(54px, 6.5vw, 76px);
+  height: clamp(54px, 6.5vw, 76px);
+}
+
+body.tv-mode .timer-digits {
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+}
+
+/* Auto-hiding floating bottom controls in Fullscreen Mode (tap screen to reveal!) */
 body.tv-mode .controls-dock {
-  height: 64px;
-  border-radius: 0;
-  border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  background: #151a24;
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  height: auto;
+  min-height: 54px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(21, 26, 36, 0.88);
+  backdrop-filter: blur(14px);
   color: #ffffff;
-  padding: 8px 16px;
+  padding: 8px 12px;
   flex-wrap: nowrap;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  z-index: 30;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+body.tv-mode.controls-hidden .controls-dock {
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
 }
 
 body.tv-mode .controls-dock .segmented {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 body.tv-mode .controls-dock .seg-btn {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 body.tv-mode .controls-dock .seg-btn.active {
@@ -1019,7 +1079,7 @@ body.tv-mode .controls-dock .seg-btn.active {
 }
 
 body.tv-mode .controls-dock .icon-btn {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
 }
 
@@ -1030,13 +1090,41 @@ body.tv-mode .controls-dock .icon-btn.play-main {
 
 body.tv-mode .controls-dock .btn-outline,
 body.tv-mode .controls-dock .btn-subtle {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
-body.tv-mode .tv-code-badge {
-  display: inline-flex;
+/* YouTube player NEVER shows over the fullscreen workout canvas */
+body.tv-mode .yt-pip-dock,
+body.tv-mode .yt-pip-dock.visible {
+  position: fixed !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0.001 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  z-index: -1 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Inline iOS unlock box inside the YouTube Setup Card (NEVER over avatars!) */
+.yt-setup-unlock {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  background: #171b24;
+  color: #ffffff;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.yt-setup-unlock.active {
+  display: flex;
 }
 
 /* Modal */
