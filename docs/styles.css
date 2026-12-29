@@ -1053,10 +1053,15 @@ body.tv-mode .controls-dock {
   padding: 8px 12px;
   flex-wrap: nowrap;
   overflow-x: auto;
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   z-index: 30;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
   transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+body.tv-mode .controls-dock::-webkit-scrollbar {
+  display: none;
 }
 
 body.tv-mode.controls-hidden .controls-dock {

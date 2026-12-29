@@ -17,7 +17,7 @@
     stepDuration: 30,
     timeLeft: 30,
     isPlaying: false,
-    viewMode: 'dual',
+    viewMode: window.innerHeight > window.innerWidth * 1.1 ? 'high' : 'dual',
     audioSource: 'synth', // 'synth' | 'youtube' | 'local'
     voiceMode: 'beeps',   // 'beeps' (clean studio chimes) | 'en' | 'hi' | 'off'
     bpm: TRACKS[0].bpm,

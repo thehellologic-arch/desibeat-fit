@@ -66,22 +66,26 @@ class TrainerStudioCanvas {
 
     // Determine responsive full-screen trainer layout with guaranteed top safe-zone
     const isPortrait = H > W * 1.05;
-    const topSafe = isPortrait ? Math.max(92, H * 0.14) : Math.max(82, H * 0.15);
-    const bottomSafe = isPortrait ? Math.max(58, H * 0.1) : Math.max(52, H * 0.1);
+    const topSafe = isPortrait ? Math.max(92, H * 0.13) : Math.max(82, H * 0.15);
+    const bottomSafe = isPortrait ? Math.max(64, H * 0.11) : Math.max(52, H * 0.1);
     const usableH = Math.max(220, H - topSafe - bottomSafe);
-    const floorY = topSafe + usableH * 0.94;
 
     // Trainer total anatomical height from feet (0) to top of raised hands/head is ~235 units
-    const maxScaleByH = usableH / 245;
+    const maxScaleByH = usableH / 235;
     let trainerScale;
     if (this.viewMode === 'dual') {
-      const maxScaleByW = isPortrait ? (W * 0.45) / 138 : (W * 0.42) / 165;
+      const maxScaleByW = isPortrait ? (W * 0.46) / 132 : (W * 0.42) / 162;
       trainerScale = Math.min(maxScaleByH, maxScaleByW);
     } else {
-      const maxScaleByW = (W * 0.72) / 160;
+      const maxScaleByW = isPortrait ? (W * 0.86) / 145 : (W * 0.72) / 155;
       trainerScale = Math.min(maxScaleByH, maxScaleByW);
     }
-    trainerScale = Math.max(0.75, Math.min(2.6, trainerScale));
+    trainerScale = Math.max(0.8, Math.min(2.85, trainerScale));
+
+    // Vertically center the trainer figure cleanly within the usable studio zone
+    const figureHeightPx = 225 * trainerScale;
+    const extraVert = Math.max(0, usableH - figureHeightPx);
+    const floorY = topSafe + extraVert * 0.55 + figureHeightPx;
 
     // Animation cycle (2 beats = 1 full left-right groove cycle)
     const t = isPlaying ? this.totalBeats * Math.PI : Math.sin(performance.now() * 0.0018) * 0.25;
